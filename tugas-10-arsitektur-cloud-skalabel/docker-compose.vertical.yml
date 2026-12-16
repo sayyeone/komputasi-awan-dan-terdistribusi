@@ -1,0 +1,17 @@
+services:
+  app1:
+    build: ./app
+    environment:
+      - INSTANCE_ID=vertical-1
+      - PORT=8000
+    cpus: 1.5
+    mem_limit: 768m
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.vertical.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
