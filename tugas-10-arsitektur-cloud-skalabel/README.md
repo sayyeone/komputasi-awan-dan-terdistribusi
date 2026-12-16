@@ -29,6 +29,22 @@ Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load 
 5. **Simulasikan scale-up manual**: tambah 1 instance lagi (`app4`) di `docker-compose.yml` + `nginx.conf`, restart, ulangi load test, bandingkan distribusi beban.
 6. **Simulasikan Vertical Scaling** untuk perbandingan: jalankan **1 instance saja** tapi beri batas resource lebih besar (`docker run --cpus=2 --memory=1g ...` atau field `deploy.resources` di compose), lakukan load test yang sama, catat latensi/kegagalan dibanding skenario horizontal 3 instance.
 
+## Implementasi Multi-Instance (Horizontal Scaling)
+
+Untuk mensimulasikan arsitektur yang skalabel tanpa harus menyalin kode sumber secara berulang, sistem ini menerapkan konsep *stateless replicated services* menggunakan Docker Compose:
+
+1. **Satu Image, Banyak Replika (`app/app.py`):**
+   Seluruh service aplikasi (`app1`, `app2`, `app3`, dan `app4`) dibangun menggunakan kode sumber dan `Dockerfile` yang sama dari direktori `./app`. Setiap container menjalankan server HTTP berbasis `ThreadingHTTPServer` yang mendengarkan pada port internal `8000`.
+2. **Identifikasi Instance melalui Environment Variable (`INSTANCE_ID`):**
+   Karena setiap container memiliki kode yang identik, pembeda identitas antar-instance diatur secara dinamis melalui *environment variable* `INSTANCE_ID` di dalam `docker-compose.yml` (`INSTANCE_ID=app1`, `app2`, `app3`, `app4`). Nilai ini dibaca oleh `app/app.py` melalui `os.environ.get("INSTANCE_ID")` dan dikembalikan pada setiap *response* HTTP sehingga distribusi beban dari Load Balancer dapat diamati secara langsung.
+3. **Pembatasan Resource per Instance:**
+   Setiap container aplikasi dibatasi kapasitasnya menjadi `cpus: 0.5` dan `mem_limit: 256m` untuk merepresentasikan spesifikasi server kecil (*horizontal scale-out*) yang total kapasitasnya sebanding saat dibandingkan dengan skenario *vertical scaling* (1 instance besar dengan 2 CPU dan 1 GB RAM).
+4. **Jaringan Internal & Service Discovery Docker Compose:**
+   Docker Compose menempatkan seluruh container dalam satu *bridge network* internal sehingga `nginx` dapat meneruskan trafik langsung menggunakan nama service (`app1:8000` hingga `app4:8000`) melalui DNS internal Docker tanpa perlu mengatur IP statis.
+5. **Simulasi Scale-Up Horizontal:**
+   Penambahan kapasitas dari 3 instance menjadi 4 instance dilakukan dengan menambahkan service `app4` pada `docker-compose.yml` dan mendaftarkannya ke blok `upstream` di `nginx/nginx.conf`, lalu menjalankan ulang `docker compose up --build -d`.
+
+
 ## Analisis yang Wajib Ditulis di `README.md`
 
 1. Bukti distribusi beban (angka request per instance) dari load test horizontal.

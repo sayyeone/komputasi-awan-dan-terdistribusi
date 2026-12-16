@@ -3,25 +3,35 @@ version: "3.8"
 services:
   app1:
     build: ./app
+    cpus: 0.5
+    mem_limit: 256m
     environment:
       - INSTANCE_ID=app1
       - PORT=8000
 
   app2:
     build: ./app
+    cpus: 0.5
+    mem_limit: 256m
     environment:
       - INSTANCE_ID=app2
       - PORT=8000
 
   app3:
     build: ./app
+    cpus: 0.5
+    mem_limit: 256m
     environment:
       - INSTANCE_ID=app3
       - PORT=8000
 
-  # TODO: jika kalian melakukan simulasi scale-up (langkah 5 di README),
-  # tambahkan service "app4" di sini dengan pola yang sama, lalu tambahkan
-  # "server app4:8000;" ke upstream block di nginx/nginx.conf.
+  app4:
+    build: ./app
+    cpus: 0.5
+    mem_limit: 256m
+    environment:
+      - INSTANCE_ID=app4
+      - PORT=8000
 
   nginx:
     image: nginx:alpine
@@ -33,3 +43,4 @@ services:
       - app1
       - app2
       - app3
+      - app4
