@@ -2,16 +2,31 @@
 # supaya mendekati pengalaman provisioning VM (banyak tool tersedia).
 FROM ubuntu:22.04
 
-# TODO 1: install tool yang dibutuhkan script otomasi kalian.
-# Contoh (sesuaikan dengan skenario yang dipilih):
-#   RUN apt-get update && apt-get install -y cron rsync curl && rm -rf /var/lib/apt/lists/*
-RUN apt-get update && apt-get install -y __ISI_PACKAGE_YANG_DIBUTUHKAN__ && rm -rf /var/lib/apt/lists/*
+# Nonaktifkan prompt interaktif saat apt-get install dan atur zona waktu
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=Asia/Jakarta
+
+# Install tools otomasi (cron, rsync, curl, serta utilitas kompresi & proses)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        cron \
+        rsync \
+        curl \
+        ca-certificates \
+        tzdata \
+        gzip \
+        tar \
+        procps && \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/provision
 
+# Salin script otomasi, bersihkan CRLF (jika di-build dari Windows), dan beri izin eksekusi
 COPY provision.sh .
-RUN chmod +x provision.sh
+RUN sed -i 's/\r$//' provision.sh && chmod +x provision.sh
 
-# TODO 2: tentukan entrypoint yang menjalankan provision.sh saat container start
-# (simulasi user-data script yang jalan otomatis saat VM cloud pertama kali menyala).
+# Jalankan provision.sh otomatis saat container pertama kali menyala
+# (simulasi user-data script saat provisioning VM cloud)
 ENTRYPOINT ["./provision.sh"]
