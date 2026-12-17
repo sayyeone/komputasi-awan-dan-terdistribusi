@@ -87,6 +87,19 @@ Hasil `load_test.py` (diuji Dipi), 300 request, concurrency 30:
 
 Screenshot ada di folder `bukti/`.
 
+### Uji Ketahanan Saat Satu Instance Mati (Failover)
+
+Pengujian dilakukan oleh Adisty pada konfigurasi 4 instance (`app1`–`app4`) dengan 300 request dan `concurrency` 30. Saat `load_test.py` sedang berjalan, container `app2` dimatikan secara paksa (`docker compose kill app2` hingga berstatus `Exited (137)`).
+
+| Skenario | app1 | app2 | app3 | app4 | Total Berhasil | Error | Durasi |
+|---|---|---|---|---|---|---|---|
+| 4 instance (`app2` mati di tengah uji) | 92 | 22 | 93 | 93 | 300 | 0 | 0,91 s |
+
+Hasil pengamatan:
+- `app2` hanya sempat melayani **22 request** sebelum container berhenti.
+- Setelah `app2` mati, Nginx secara otomatis mengalihkan (*failover* melalui mekanisme `proxy_next_upstream`) sisa **278 request** secara merata ke instance yang masih aktif (`app1`: 92, `app3`: 93, `app4`: 93).
+- Seluruh **300 request tetap berhasil (0 error)** tanpa memutus layanan ke client. Bukti pengujian tersimpan pada `bukti/uji-instance-mati.png`.
+
 ## Perbandingan Horizontal vs Vertical Scaling
 
 | Skenario (rata-rata 3 percobaan) | Sukses | Gagal | Durasi | Latensi rata-rata | p95 |
@@ -96,7 +109,7 @@ Screenshot ada di folder `bukti/`.
 
 Horizontal menyelesaikan beban lebih cepat. Selisih latensi rata-ratanya kecil dan rentang antar percobaan tumpang tindih. Beban aplikasi hanya `sleep`, sehingga hasil ini belum mewakili beban berat di CPU.
 
-Untuk kasus thundering herd seperti TicketGo, kami menilai horizontal lebih tangguh karena kapasitas bisa terus ditambah dan instance lain dapat tetap melayani jika satu mati. Vertical dibatasi ukuran satu mesin dan menjadi single point of failure. Ketahanan saat instance mati belum kami uji.
+Untuk kasus thundering herd seperti TicketGo, kami menilai horizontal lebih tangguh karena kapasitas bisa terus ditambah dan instance lain dapat tetap melayani jika satu mati. Vertical dibatasi ukuran satu mesin dan menjadi single point of failure. Hal ini terbukti pada uji failover di atas: saat `app2` mati mendadak di tengah beban, ketiga instance lain langsung mengambil alih sisa trafik dengan 0 error.
 
 ## Keterbatasan Simulasi
 

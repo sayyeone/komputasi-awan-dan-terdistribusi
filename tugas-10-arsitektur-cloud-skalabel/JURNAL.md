@@ -41,10 +41,20 @@
 * Vertical: 0 gagal, durasi 1,50 detik, latensi rata-rata 98,5 ms, p95 218,6 ms.
 * Horizontal: 0 gagal, durasi 0,99 detik, latensi rata-rata 91,5 ms, p95 171,9 ms.
 
+## Hasil Skenario Satu Instance Dimatikan Saat Load Test
+- Diuji oleh Adisty: menjalankan `load_test.py` (300 request, concurrency 30) pada 4 instance aktif (`app1`, `app2`, `app3`, `app4`), lalu mematikan `app2` di tengah proses menggunakan `docker compose kill app2` (`Exited (137)`).
+- Hasil distribusi request:
+  - `app3`: 93 request
+  - `app4`: 93 request
+  - `app1`: 92 request
+  - `app2`: 22 request (sebelum container berhenti)
+- Total request berhasil: 300, total error: 0, durasi: 0,91 detik (bukti: `bukti/uji-instance-mati.png`).
+- Analisis pengamatan: ketika `app2` mati mendadak di tengah pengujian, Nginx mendeteksi koneksi backend gagal dan secara otomatis meneruskan percobaan request ke upstream lain yang masih sehat (`proxy_next_upstream`), sehingga sisa 278 request terbagi rata ke `app1`, `app3`, dan `app4` tanpa error di sisi client.
+
 ## Kontribusi Anggota
 * **Glory Leontine:** melengkapi `app/app.py` (membaca `INSTANCE_ID`) dan `docker-compose.yml` (app1 sampai app4 beserta batas resource).
 * **Difa Aulia:** konfigurasi Nginx sebagai Load Balancer dan pengujian distribusi beban 3 serta 4 instance.
-* **Adisty Fatika Ardani:** melengkapi `load_test.py` (request konkuren dan penghitungan per instance).
+* **Adisty Fatika Ardani:** melengkapi `load_test.py` serta menjalankan pengujian skenario satu instance dimatikan di tengah load test beserta dokumentasi buktinya.
 * **Yolanda Elva:** skenario dan pengujian vertical scaling, perbandingan dengan horizontal, serta analisis keterbatasan.
 
 ## Log Penggunaan AI (Level 2)
