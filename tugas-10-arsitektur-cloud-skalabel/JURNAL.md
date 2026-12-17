@@ -1,8 +1,7 @@
 # Jurnal Proses — Tugas 10
 
-# Jurnal Proses — Tugas 10
-
 ## Setup Nginx & multi-instance
+- Dikerjakan oleh: Difa Auliya
 - Bertanggung jawab mengimplementasikan Nginx sebagai Load Balancer untuk aplikasi TicketGo.
 - Membuat konfigurasi `upstream` pada `nginx/nginx.conf` yang berisi tiga backend, yaitu `app1`, `app2`, dan `app3`.
 - Mengatur `proxy_pass` agar request dari client diteruskan ke backend melalui Nginx.
@@ -11,6 +10,7 @@
 - Memahami bahwa Nginx menggunakan algoritma Round Robin secara default untuk mendistribusikan request secara bergantian ke backend.
 
 ## Hasil Load Test Horizontal (3 instance)
+- Diuji oleh: Difa Auliya
 - Menguji konfigurasi Nginx dengan tiga instance aplikasi.
 - Berdasarkan hasil load test sebanyak 300 request dengan concurrency 30, distribusi request adalah:
   - `app1`: 100 request
@@ -22,6 +22,7 @@
 - Hasil menunjukkan bahwa ketiga instance menerima request secara merata.
 
 ## Hasil Setelah Scale-up (4 instance)
+- Dikerjakan dan diuji oleh: Difa Auliya
 - Melakukan horizontal scaling dengan menambahkan `app4:8000` ke dalam konfigurasi `upstream` Nginx.
 - Memvalidasi konfigurasi menggunakan `nginx -t` dan menerapkan perubahan menggunakan `nginx -s reload`.
 - Memastikan request dapat didistribusikan ke empat instance.
@@ -53,7 +54,7 @@
 
 ## Kontribusi Anggota
 * **Glory Leontine:** melengkapi `app/app.py` (membaca `INSTANCE_ID`) dan `docker-compose.yml` (app1 sampai app4 beserta batas resource).
-* **Difa Aulia:** konfigurasi Nginx sebagai Load Balancer dan pengujian distribusi beban 3 serta 4 instance.
+* **Difa Auliya:** konfigurasi Nginx sebagai Load Balancer dan pengujian distribusi beban 3 serta 4 instance.
 * **Adisty Fatika Ardani:** melengkapi `load_test.py` serta menjalankan pengujian skenario satu instance dimatikan di tengah load test beserta dokumentasi buktinya.
 * **Yolanda Elva:** skenario dan pengujian vertical scaling, perbandingan dengan horizontal, serta analisis keterbatasan.
 
