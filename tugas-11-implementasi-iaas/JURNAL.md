@@ -15,4 +15,5 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 2026-12-17 | Gemini | Meminta *outline* poin analisis IaaS vs PaaS/SaaS, perbandingan Docker vs VM, dan estimasi biaya AWS EC2 | Memberikan kerangka pembagian tanggung jawab cloud, perbandingan isolasi kernel vs *hypervisor*, serta saran tipe instance (`t2.micro`/`t3.micro`) | Disusun dan dirangkum dengan kalimat sendiri menyesuaikan skenario backup terjadwal `cron` + `rsync` pada `README.md` |
+
