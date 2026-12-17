@@ -8,21 +8,21 @@ from flask import Flask, jsonify
 
 app = Flask(__name__)
 
-NAMA_KELOMPOK = "TODO: isi nama kelompok kalian"
+NAMA_KELOMPOK = "Awan Wawan"
 
 
 @app.route("/")
 def index():
-    # TODO 1: kembalikan response yang menampilkan NAMA_KELOMPOK dan
-    # waktu server saat ini (datetime.datetime.now()).
-    return f"TODO: tampilkan info kelompok - {NAMA_KELOMPOK}"
+    waktu_sekarang = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return f"Info Kelompok - {NAMA_KELOMPOK} | Waktu sekarang: {waktu_sekarang}"
 
 
 @app.route("/health")
 def health():
-    # TODO 2: kembalikan JSON status sehat, mis. {"status": "ok", "timestamp": ...}
-    return jsonify({"status": "TODO"})
-
+    return jsonify({
+        "status": "ok",
+        "timestamp": datetime.datetime.now().isoformat()
+    })
 
 if __name__ == "__main__":
     # Platform PaaS umumnya menyediakan PORT lewat environment variable.
