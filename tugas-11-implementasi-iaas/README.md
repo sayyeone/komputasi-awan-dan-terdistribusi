@@ -49,6 +49,18 @@ tugas-11-implementasi-iaas/
 └── bukti/          # Bukti otomasi berjalan (log, screenshot)
 ```
 
+## Skenario Otomasi: Backup Terjadwal (Yolanda Elva Angelica)
+
+Saat container menyala, `provision.sh` berjalan otomatis (simulasi user data script pada VM):
+
+1. Membuat folder data, folder backup, dan file log.
+2. Membuat data pesanan contoh.
+3. Membuat `backup.sh`, yang menyalin data dengan `rsync` ke folder bernama tanggal dan jam, mencatat log, serta menyimpan 5 backup terbaru.
+4. Mendaftarkan jadwal `cron` tiap 1 menit (interval pendek agar mudah diuji).
+5. Menjalankan backup pertama.
+6. Menyalakan `cron`.
+7. Membuka shell atau menjalankan perintah container.
+
 ## Rubrik Penilaian (Tugas 11)
 
 | Komponen | Bobot | Kriteria |
