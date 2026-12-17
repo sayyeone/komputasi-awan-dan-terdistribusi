@@ -1,13 +1,13 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario dipilih & alasan: ...
+* Skenario dipilih & alasan: Backup terjadwal. Data pesanan perlu disalin rutin, dan skenario ini bisa dibuat dengan cron dan rsync serta mudah dibuktikan lewat log dan folder backup.
 
 ## Kendala saat build/run
-- ...
+* Build pertama gagal (exit code 100) karena Dockerfile masih template dengan placeholder __ISI_PACKAGE_YANG_DIBUTUHKAN__. Setelah memakai Dockerfile berisi paket cron dan rsync, build berhasil.
 
 ## Bukti otomasi berjalan
-- Ringkasan hasil (detail lengkap di folder bukti/): ...
+* Ringkasan hasil (detail lengkap di folder bukti/): provision.sh berjalan otomatis saat container menyala. Backup pertama dibuat pukul 07:54, lalu cron membuat backup pada 07:55 dan 07:56.
 
 ## Log Penggunaan AI (Level 2)
 
