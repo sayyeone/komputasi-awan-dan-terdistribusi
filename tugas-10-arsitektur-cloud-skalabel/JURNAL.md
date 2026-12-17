@@ -41,6 +41,12 @@
 * Vertical: 0 gagal, durasi 1,50 detik, latensi rata-rata 98,5 ms, p95 218,6 ms.
 * Horizontal: 0 gagal, durasi 0,99 detik, latensi rata-rata 91,5 ms, p95 171,9 ms.
 
+## Kontribusi Anggota
+* **Glory Leontine:** melengkapi `app/app.py` (membaca `INSTANCE_ID`) dan `docker-compose.yml` (app1 sampai app4 beserta batas resource).
+* **Difa Aulia:** konfigurasi Nginx sebagai Load Balancer dan pengujian distribusi beban 3 serta 4 instance.
+* **Adisty Fatika Ardani:** melengkapi `load_test.py` (request konkuren dan penghitungan per instance).
+* **Yolanda Elva:** skenario dan pengujian vertical scaling, perbandingan dengan horizontal, serta analisis keterbatasan.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
