@@ -76,6 +76,36 @@ tugas-10-arsitektur-cloud-skalabel/
 | Analisis keterbatasan vs auto-scaling nyata | 10% | Paham perbedaan simulasi manual vs mekanisme otomatis di cloud asli |
 | Proses & kontribusi kelompok | 10% | `JURNAL.md`, commit history |
 
+## Bukti Distribusi Beban
+
+Hasil `load_test.py` (diuji Dipi), 300 request, concurrency 30:
+
+| Skenario | app1 | app2 | app3 | app4 | Error |
+|---|---|---|---|---|---|
+| 3 instance | 100 | 100 | 100 | - | 0 |
+| 4 instance | 75 | 75 | 75 | 75 | 0 |
+
+Screenshot ada di folder `bukti/`.
+
+## Perbandingan Horizontal vs Vertical Scaling
+
+| Skenario (rata-rata 3 percobaan) | Sukses | Gagal | Durasi | Latensi rata-rata | p95 |
+|---|---|---|---|---|---|
+| Vertical: 1 x (2 CPU, 1 GB) | 300 | 0 | 1,50 s | 98,5 ms | 218,6 ms |
+| Horizontal: 4 x (0,5 CPU, 256 MB) | 300 | 0 | 0,99 s | 91,5 ms | 171,9 ms |
+
+Horizontal menyelesaikan beban lebih cepat. Selisih latensi rata-ratanya kecil dan rentang antar percobaan tumpang tindih. Beban aplikasi hanya `sleep`, sehingga hasil ini belum mewakili beban berat di CPU.
+
+Untuk kasus thundering herd seperti TicketGo, kami menilai horizontal lebih tangguh karena kapasitas bisa terus ditambah dan instance lain dapat tetap melayani jika satu mati. Vertical dibatasi ukuran satu mesin dan menjadi single point of failure. Ketahanan saat instance mati belum kami uji.
+
+## Keterbatasan Simulasi
+
+- Instance ditambah manual dengan mengubah file konfigurasi, dan tidak ada scale-down otomatis.
+- Semua container berbagi satu laptop, dan Nginx sendiri masih menjadi single point of failure.
+- Beban 300 request jauh lebih kecil dari skenario 1 juta pengguna.
+
+Agar otomatis seperti AWS Auto Scaling Group, diperlukan pengumpul metrik (CPU, jumlah request), auto-scaler dengan aturan naik dan turun, health check untuk mengganti instance mati, dan pendaftaran instance baru ke load balancer secara otomatis.
+
 ## Batasan Penggunaan AI (Level 2)
 
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya konsep umum load balancing ke AI; **tidak boleh** meminta AI menuliskan isi `# TODO` di `app/app.py`, `nginx/nginx.conf`, atau `load_test.py`. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.

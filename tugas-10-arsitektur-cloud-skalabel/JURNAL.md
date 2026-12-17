@@ -36,7 +36,10 @@
 - Hasil menunjukkan bahwa penambahan instance membuat distribusi beban terbagi ke empat backend secara merata.
 
 ## Hasil Vertical Scaling (1 instance besar)
-- Latensi/kegagalan dibanding horizontal: ...
+- Latensi/kegagalan dibanding horizontal:
+* Diuji oleh Yolanda: 1 instance (2 CPU, 1 GB) vs 4 instance (masing-masing 0,5 CPU, 256 MB), 300 request, concurrency 30, 3 kali, di laptop yang sama.
+* Vertical: 0 gagal, durasi 1,50 detik, latensi rata-rata 98,5 ms, p95 218,6 ms.
+* Horizontal: 0 gagal, durasi 0,99 detik, latensi rata-rata 91,5 ms, p95 171,9 ms.
 
 ## Log Penggunaan AI (Level 2)
 
