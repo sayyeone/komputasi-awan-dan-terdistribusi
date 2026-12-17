@@ -5,13 +5,16 @@ Beberapa "sensor" (thread berbeda) mengirim data periodik ke RabbitMQ.
 Lengkapi TODO. Pastikan `docker compose up -d` sudah jalan.
 """
 
-import pika
 import json
+import os
 import random
 import threading
 import time
 
+import pika
+
 QUEUE_NAME = "data_sensor"
+RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
 
 SENSOR_LIST = [
     {"id": "sensor-lampu-01", "tipe": "lampu_jalan"},
@@ -20,21 +23,37 @@ SENSOR_LIST = [
 ]
 
 
-def buat_channel():
-    # TODO 1: buat koneksi & channel ke RabbitMQ (localhost), deklarasikan
-    # QUEUE_NAME dengan durable=True (sama seperti pola di Tugas 4).
-    connection = pika.BlockingConnection(pika.ConnectionParameters(host="localhost"))
-    channel = connection.channel()
-    channel.queue_declare(queue=QUEUE_NAME, durable=True)
-    return connection, channel
+def buat_channel(maks_percobaan: int = 10, jeda_detik: float = 2.0):
+    """Buat koneksi & channel ke RabbitMQ dengan deklarasi durable queue."""
+    params = pika.ConnectionParameters(host=RABBITMQ_HOST, heartbeat=60)
+    for percobaan in range(1, maks_percobaan + 1):
+        try:
+            connection = pika.BlockingConnection(params)
+            channel = connection.channel()
+            channel.queue_declare(queue=QUEUE_NAME, durable=True)
+            return connection, channel
+        except pika.exceptions.AMQPConnectionError:
+            if percobaan == maks_percobaan:
+                raise
+            print(
+                f"Menunggu RabbitMQ siap di {RABBITMQ_HOST} "
+                f"(percobaan {percobaan}/{maks_percobaan})..."
+            )
+            time.sleep(jeda_detik)
 
 
 def baca_nilai_sensor(tipe: str) -> float:
-    # TODO 2: kembalikan nilai simulasi sesuai tipe sensor, misalnya:
-    # - lampu_jalan: 0 (mati) atau 1 (nyala)
-    # - kualitas_udara: nilai AQI acak 20-200
-    # - okupansi_parkir: jumlah slot terisi acak 0-50
-    return random.uniform(0, 100)
+    """Hasilkan nilai simulasi sesuai tipe sensor Smart City."""
+    if tipe == "lampu_jalan":
+        # 0 = mati, 1 = menyala
+        return random.choice([0, 1])
+    if tipe == "kualitas_udara":
+        # Indeks Kualitas Udara (AQI) kisaran 20 - 200
+        return round(random.uniform(20.0, 200.0), 2)
+    if tipe == "okupansi_parkir":
+        # Jumlah slot parkir terisi (0 - 50 slot)
+        return random.randint(0, 50)
+    return round(random.uniform(0.0, 100.0), 2)
 
 
 def jalankan_sensor(sensor: dict):
@@ -47,11 +66,24 @@ def jalankan_sensor(sensor: dict):
                 "nilai": baca_nilai_sensor(sensor["tipe"]),
                 "timestamp": time.time(),
             }
-            # TODO 3: publish `pesan` (json-encoded) ke QUEUE_NAME.
-            print(f"[{sensor['id']}] TODO: kirim {pesan}")
+            payload = json.dumps(pesan)
+            channel.basic_publish(
+                exchange="",
+                routing_key=QUEUE_NAME,
+                body=payload,
+                properties=pika.BasicProperties(
+                    delivery_mode=2,  # simpan pesan secara persisten di durable queue
+                    content_type="application/json",
+                ),
+            )
+            print(
+                f"[{sensor['id']}] Data terkirim ke '{QUEUE_NAME}': "
+                f"tipe={pesan['tipe']}, nilai={pesan['nilai']}"
+            )
             time.sleep(random.uniform(2, 5))
     finally:
-        connection.close()
+        if connection.is_open:
+            connection.close()
 
 
 def main():
@@ -61,9 +93,15 @@ def main():
         threads.append(t)
         t.start()
 
-    print(f"{len(SENSOR_LIST)} sensor berjalan, kirim data ke queue '{QUEUE_NAME}'. Ctrl+C untuk berhenti.")
-    while True:
-        time.sleep(60)
+    print(
+        f"{len(SENSOR_LIST)} sensor berjalan, mengirim data ke queue '{QUEUE_NAME}'. "
+        "Tekan Ctrl+C untuk berhenti."
+    )
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nSimulasi sensor dihentikan.")
 
 
 if __name__ == "__main__":
