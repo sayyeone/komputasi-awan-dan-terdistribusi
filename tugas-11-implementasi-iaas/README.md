@@ -80,6 +80,22 @@ Saat container menyala, `provision.sh` berjalan otomatis (simulasi user data scr
 6. Menyalakan `cron`.
 7. Membuka shell atau menjalankan perintah container.
 
+## Hasil Pengujian (Difa Auliya)
+
+Pengujian dilakukan dengan menjalankan image `foodgo-custom-vm` pada Docker lokal untuk memastikan `provision.sh`, layanan `cron`, penyalinan data dengan `rsync`, dan pencatatan log benar-benar berjalan otomatis saat container dinyalakan.
+
+1. **Pengujian interaktif (`bukti/pengujian-dipi.png`):**
+   - Container dijalankan dengan `docker run --rm -it --name uji-dipi foodgo-custom-vm`. Begitu menyala, `provision.sh` langsung tereksekusi (`[provision] Mulai...` hingga `[provision] Selesai. Log: /var/log/foodgo-backup.log`).
+   - Pengecekan `ps aux | grep cron` menunjukkan layanan `cron` aktif berjalan (PID 22).
+   - Di `/opt/foodgo/backup` dan `/var/log/foodgo-backup.log`, tercatat 3 backup berurutan: `20261217-223825` (saat startup), `20261217-223901`, dan `20261217-224001` WIB (tiap 1 menit dari `cron`).
+   - Pengecekan `head -n 5 /opt/foodgo/backup/*/orders.csv` memastikan isi file (`order-001,nasi goreng,25000`) tersalin utuh pada ketiga folder backup.
+
+2. **Pengujian dan penyimpanan log terminal (`bukti/hasil-pengujian-dipi.txt`):**
+   - Container dijalankan di background (`uji-log`), lalu output startup, proses `cron` (PID 22), daftar folder backup, isi `/var/log/foodgo-backup.log`, dan isi `orders.csv` disimpan ke `bukti/hasil-pengujian-dipi.txt`.
+   - Backup berjalan otomatis sejak startup (`23:04:40`) dan berlanjut tiap menit pada `23:05:01`, `23:06:01`, `23:07:01`, hingga `23:08:01` WIB dengan isi `orders.csv` yang tetap utuh di tiap folder.
+
+Dari kedua pengujian tersebut, otomasi backup terjadwal terbukti berjalan otomatis sejak container menyala tanpa intervensi manual.
+
 ## Rubrik Penilaian (Tugas 11)
 
 | Komponen | Bobot | Kriteria |
