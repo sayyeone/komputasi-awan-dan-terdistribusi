@@ -1,50 +1,46 @@
 #!/bin/bash
-# Tugas 11 - Script Otomasi Perusahaan
-#
-# Pilih SATU skenario di bawah (atau buat versi kalian sendiri, jelaskan di README.md):
-#   1. Backup otomatis terjadwal
-#   2. Log rotation & cleanup
-#   3. Health check periodik
-#
-# Skeleton ini memberi kerangka umum. Isi TODO sesuai skenario pilihan kelompok.
-
+# provision.sh - simulasi user data script: backup terjadwal FoodGo
+# Berhenti jika ada perintah gagal atau variabel belum diisi
 set -euo pipefail
 
-LOG_FILE="/opt/provision/provision.log"
+echo "[provision] Mulai..."
 
-log() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
-}
+# 1. Siapkan folder data, folder backup, dan file log
+mkdir -p /opt/foodgo/data /opt/foodgo/backup
+touch /var/log/foodgo-backup.log
 
-log "Provisioning dimulai - simulasi VM baru menyala"
+# 2. Buat data contoh yang akan di-backup
+echo "order-001,nasi goreng,25000" > /opt/foodgo/data/orders.csv
 
-# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
-# Contoh skenario Backup:
-#   SOURCE_DIR="/data/penting"
-#   BACKUP_DIR="/data/backup"
-#   mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
-#   cp -r "$SOURCE_DIR"/* "$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)/" 2>/dev/null || true
-#   log "Backup selesai ke $BACKUP_DIR"
-#
-# Contoh skenario Log Rotation:
-#   LOG_DIR="/var/log/aplikasi"
-#   find "$LOG_DIR" -type f -mtime +7 -exec rm {} \;
-#   log "Log lebih dari 7 hari dibersihkan"
-#
-# Contoh skenario Health Check:
-#   while true; do
-#     if ! curl -sf http://localhost:8000/health > /dev/null; then
-#       log "PERINGATAN: service tidak merespons!"
-#     else
-#       log "Service sehat"
-#     fi
-#     sleep 30
-#   done
+# 3. Buat script backup
+cat > /usr/local/bin/backup.sh <<'BACKUP'
+#!/bin/bash
+set -euo pipefail
+# Nama folder backup memakai tanggal dan jam
+TUJUAN="/opt/foodgo/backup/$(date +%Y%m%d-%H%M%S)"
+# Salin seluruh isi folder data
+rsync -a /opt/foodgo/data/ "$TUJUAN/"
+# Catat ke log
+echo "$(date '+%F %T') backup sukses: $TUJUAN" >> /var/log/foodgo-backup.log
+# Simpan 5 backup terbaru, hapus yang lebih lama
+ls -1d /opt/foodgo/backup/*/ | head -n -5 | xargs -r rm -rf
+BACKUP
+chmod +x /usr/local/bin/backup.sh
 
-log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+# 4. Jadwalkan backup tiap 1 menit
+echo "* * * * * root /usr/local/bin/backup.sh >> /var/log/foodgo-backup.log 2>&1" > /etc/cron.d/foodgo-backup
+chmod 644 /etc/cron.d/foodgo-backup
 
-log "Provisioning selesai"
+# 5. Jalankan backup pertama tanpa menunggu jadwal
+/usr/local/bin/backup.sh
 
-# Jaga container tetap hidup agar bisa diamati (hapus baris ini jika skenario
-# kalian memang dimaksudkan untuk exit setelah selesai, mis. one-shot backup).
-tail -f /dev/null
+# 6. Nyalakan layanan cron
+cron
+
+echo "[provision] Selesai. Log: /var/log/foodgo-backup.log"
+
+# 7. Lanjutkan ke perintah container, atau buka shell
+if [ $# -gt 0 ]; then
+    exec "$@"
+fi
+exec bash
