@@ -35,8 +35,27 @@ docker run --rm -it foodgo-custom-vm
 ## Analisis yang Wajib Ditulis di `README.md`
 
 1. Jelaskan mengapa skenario ini termasuk **IaaS** (bukan PaaS/SaaS) — kaitkan dengan siapa yang bertanggung jawab mengelola apa (OS, runtime, aplikasi) di model IaaS.
+Skenario ini termasuk **IaaS** karena kita mengelola sendiri hampir semua lapisan dari OS ke atas:
+* **OS:** Dikelola pengguna (memilih `ubuntu:22.04`, `apt-get install`, dan mengatur `TZ=Asia/Jakarta`).
+* **Runtime & tools:** Dikelola pengguna (menginstal `cron`, `rsync`, `curl`, dll.).
+* **Aplikasi/script:** Dikelola pengguna (menulis dan menjalankan `provision.sh` serta `backup.sh`).
+* **Infrastruktur fisik & virtualisasi:** Dikelola penyedia.
+Pada **PaaS**, OS dan runtime sudah diurus penyedia (pengguna hanya mengurus aplikasi). Pada **SaaS**, semua lapisan termasuk aplikasi diurus penyedia.
+
 2. Jelaskan **perbedaan Docker container vs VM sungguhan** (isolasi kernel, overhead, use case mana yang lebih cocok untuk container vs VM) — dan kapan simulasi Docker ini **tidak cukup** merepresentasikan IaaS asli (mis. jika perusahaan butuh kernel Linux custom atau OS berbeda dari host).
+* **Isolasi kernel:** Docker container berbagi kernel Linux dengan host OS, sedangkan VM punya kernel sendiri yang terisolasi penuh lewat *hypervisor*.
+* **Overhead:** Container lebih ringan dan *startup* cepat (hitungan detik) karena tidak memvirtualisasi hardware. VM lebih berat dan *startup* lebih lama karena menjalankan OS penuh beserta kernelnya sendiri.
+* **Use case:** Container cocok untuk aplikasi ringan, *microservices*, dan simulasi cepat. VM cocok untuk kebutuhan isolasi keamanan penuh atau menjalankan OS yang berbeda dari host.
+* **Kapan Docker tidak cukup mewakili IaaS asli:** Saat perusahaan membutuhkan **kernel Linux custom** (mis. modul/driver khusus) atau **OS berbeda dari host** (mis. menjalankan Windows di atas host Linux), karena container tidak punya kernel sendiri yang terpisah dari host.
+
 3. Estimasi kasar: jika ini benar-benar di-deploy ke VM cloud (mis. AWS EC2 t2.micro Free Tier), instance seperti apa yang dibutuhkan dan berapa biayanya jika keluar dari batas free tier?
+* **Instance:** **AWS EC2 `t2.micro`** (1 vCPU, 1 GB RAM) atau **`t3.micro`** (2 vCPU burstable, 1 GB RAM) dengan storage EBS 8–20 GB sudah cukup untuk menjalankan `cron` dan `rsync`.
+* **Estimasi biaya di luar Free Tier:**
+  * Compute (`t2.micro`/`t3.micro`): sekitar **US$8,50 – US$9,60/bulan** (jika menyala 24/7).
+  * Storage (EBS gp3 20 GB): sekitar **US$1,92/bulan**.
+  * **Total kasar:** sekitar **US$10 – US$12/bulan** (belum termasuk pajak dan *data transfer* keluar jika ada).
+
+
 
 ## Struktur Submission
 
