@@ -1,13 +1,39 @@
 # Jurnal Proses — Tugas 10
 
+# Jurnal Proses — Tugas 10
+
 ## Setup Nginx & multi-instance
-- Kendala saat konfigurasi upstream: ...
+- Bertanggung jawab mengimplementasikan Nginx sebagai Load Balancer untuk aplikasi TicketGo.
+- Membuat konfigurasi `upstream` pada `nginx/nginx.conf` yang berisi tiga backend, yaitu `app1`, `app2`, dan `app3`.
+- Mengatur `proxy_pass` agar request dari client diteruskan ke backend melalui Nginx.
+- Mengalami kendala ketika Docker Engine belum berjalan sehingga Docker Compose tidak dapat dijalankan. Kendala diselesaikan dengan membuka Docker Desktop.
+- Melakukan validasi konfigurasi menggunakan `docker compose exec nginx nginx -t`. Hasil validasi menunjukkan konfigurasi berhasil.
+- Memahami bahwa Nginx menggunakan algoritma Round Robin secara default untuk mendistribusikan request secara bergantian ke backend.
 
 ## Hasil Load Test Horizontal (3 instance)
-- Distribusi request per instance: ...
+- Menguji konfigurasi Nginx dengan tiga instance aplikasi.
+- Berdasarkan hasil load test sebanyak 300 request dengan concurrency 30, distribusi request adalah:
+  - `app1`: 100 request
+  - `app2`: 100 request
+  - `app3`: 100 request
+- Total request berhasil: 300.
+- Total error: 0.
+- Waktu pengujian: 2,42 detik.
+- Hasil menunjukkan bahwa ketiga instance menerima request secara merata.
 
 ## Hasil Setelah Scale-up (4 instance)
-- Distribusi request per instance: ...
+- Melakukan horizontal scaling dengan menambahkan `app4:8000` ke dalam konfigurasi `upstream` Nginx.
+- Memvalidasi konfigurasi menggunakan `nginx -t` dan menerapkan perubahan menggunakan `nginx -s reload`.
+- Memastikan request dapat didistribusikan ke empat instance.
+- Hasil load test sebanyak 300 request dengan concurrency 30:
+  - `app1`: 75 request
+  - `app2`: 75 request
+  - `app3`: 75 request
+  - `app4`: 75 request
+- Total request berhasil: 300.
+- Total error: 0.
+- Waktu pengujian: 2,63 detik.
+- Hasil menunjukkan bahwa penambahan instance membuat distribusi beban terbagi ke empat backend secara merata.
 
 ## Hasil Vertical Scaling (1 instance besar)
 - Latensi/kegagalan dibanding horizontal: ...
@@ -18,4 +44,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 17 Desember 2026 | ChatGPT | Meminta bantuan memahami konfigurasi Nginx Load Balancer, `upstream`, `proxy_pass`, validasi konfigurasi, dan pengujian distribusi request. | Mendapatkan penjelasan mengenai mekanisme Round Robin, konfigurasi Nginx, serta langkah validasi dan reload konfigurasi. | Menggunakan penjelasan sebagai panduan dalam memahami dan mengerjakan konfigurasi. Implementasi dan pengujian dilakukan pada lingkungan Docker lokal. |
