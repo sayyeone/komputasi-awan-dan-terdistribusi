@@ -8,7 +8,7 @@
 
 ## Bukti otomasi berjalan
 * Ringkasan hasil (detail lengkap di folder bukti/): provision.sh berjalan otomatis saat container menyala. Backup pertama dibuat pukul 07:54, lalu cron membuat backup pada 07:55 dan 07:56.
-* Diuji oleh Difa Auliya: pada pengujian interaktif (`bukti/pengujian-dipi.png`), `provision.sh` otomatis jalan saat startup (`22:38:25`), `cron` aktif (PID 22), backup periodik berjalan pada `22:39:01` dan `22:40:01` WIB, serta isi `orders.csv` utuh di ketiga folder. Pada pengujian log terminal (`bukti/hasil-pengujian-dipi.txt`), backup tercatat berurutan dari `23:04:40` hingga `23:08:01` WIB.
+* Pada pengujian interaktif (`bukti/pengujian-dipi.png`), `provision.sh` otomatis jalan saat startup (`22:38:25`), `cron` aktif (PID 22), backup periodik berjalan pada `22:39:01` dan `22:40:01` WIB, serta isi `orders.csv` utuh di ketiga folder. Pada pengujian log terminal (`bukti/hasil-pengujian-dipi.txt`), backup tercatat berurutan dari `23:04:40` hingga `23:08:01` WIB.
 
 ## Log Penggunaan AI (Level 2)
 
