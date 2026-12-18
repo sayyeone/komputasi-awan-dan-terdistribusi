@@ -82,6 +82,49 @@ tugas-15-studi-kasus-akhir/
 | Refleksi & proses sepanjang semester | 10% | Menunjukkan pemahaman kumulatif, bukan cuma tugas ini saja |
 | Proses & kontribusi kelompok | 10% | `JURNAL.md`, commit history konsisten sepanjang pengerjaan |
 
+---
+
+## Laporan Akhir
+
+### Arsitektur Final
+
+Sistem prototipe Smart City ini mengintegrasikan **Multithreading** (simulasi banyak sensor bersamaan) dan **Message Queue** (RabbitMQ sebagai broker lokal) dengan penyimpanan objek ala-cloud **MinIO** (S3-compatible) yang dijalankan melalui Docker Compose.
+
+```mermaid
+flowchart LR
+    subgraph Sensors ["sensors/sensor_publisher.py (Multithreading)"]
+        S1["Thread Sensor<br/>lampu_jalan (0/1)"]
+        S2["Thread Sensor<br/>kualitas_udara (AQI 20-200)"]
+        S3["Thread Sensor<br/>okupansi_parkir (0-50)"]
+    end
+
+    MQ["RabbitMQ (:5672 / UI :15672)<br/>Durable Queue: data_sensor<br/>(Persistent JSON, delivery_mode=2)"]
+    PROC["processor/consumer_to_storage.py<br/>(Manual ACK setelah tersimpan)"]
+    MINIO["MinIO (:9000 / UI :9001)<br/>Bucket: smart-city-data<br/>(S3-compatible Object Storage)"]
+
+    S1 -->|Publish JSON| MQ
+    S2 -->|Publish JSON| MQ
+    S3 -->|Publish JSON| MQ
+    MQ -->|Consume| PROC
+    PROC -->|put_object + basic_ack| MINIO
+```
+
+### Analisis Pemilihan Konsep
+
+* **Message Queue dan Asynchronous Decoupling (RabbitMQ):**
+  Pengiriman data dari sensor ke penyimpanan (MinIO) tidak dilakukan secara langsung, melainkan melalui RabbitMQ sebagai perantara. Pendekatan ini mencegah kegagalan pengiriman dan kehilangan data apabila layanan pemrosesan (`consumer_to_storage.py`) atau penyimpanan sedang tidak tersedia, mengalami beban tinggi, atau *restart*.
+
+* **Multithreading:**
+  Digunakan pada `sensor_publisher.py` agar setiap jenis sensor (`lampu_jalan`, `kualitas_udara`, dan `okupansi_parkir`) dapat mengirim data secara bersamaan dan independen tanpa saling memblokir.
+
+* **Keandalan Data (Durable Queue, Persistent Message, dan Manual ACK):**
+  * **Durable Queue (`durable=True`):** Memastikan definisi antrean `data_sensor` tetap tersimpan meskipun layanan RabbitMQ mengalami *restart*.
+  * **Persistent Message (`delivery_mode=2`):** Menyimpan pesan JSON ke *disk* sehingga tidak hilang apabila broker berhenti sementara.
+  * **Manual ACK (`ch.basic_ack`):** Pesan hanya dihapus dari antrean setelah data berhasil diunggah ke bucket `smart-city-data` di MinIO, sehingga tidak terjadi kehilangan data apabila proses terputus sebelum penyimpanan selesai.
+
+* **Bukti pada Skenario Gangguan:**
+
+
 ## Batasan Penggunaan AI (Level 2)
 
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI opsi konsep sistem terdistribusi mana yang cocok diintegrasikan untuk brainstorming; **tidak boleh** meminta AI menuliskan isi `# TODO` di `sensor_publisher.py`/`consumer_to_storage.py` atau laporan akhir. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
