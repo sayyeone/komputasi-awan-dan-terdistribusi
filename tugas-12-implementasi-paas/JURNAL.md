@@ -28,10 +28,17 @@
 * Menyimpan bukti (`live-root.png`, `live-health.png`, `live-curl.png`) ke folder `bukti/`.
 * Bukti log ada di `bukti/server.log.jpeg` dan `bukti/error.log.jpeg`. Log error menunjukkan `IndentationError: unexpected indent` pada file WSGI saat deploy awal (17:16–17:20), yang kemudian diperbaiki hingga aplikasi live.
 
+## Kontribusi Anggota
+* **Glory Leontine:** melengkapi `app/app.py` (endpoint `/` dan `/health`), `app/requirements.txt`, serta pengujian lokal beserta buktinya.
+* **Difa Auliya:** melakukan konfigurasi dan deployment aplikasi Flask ke PythonAnywhere (*virtualenv*, WSGI, reload) serta mendokumentasikan langkah dan kendala deploy.
+* **Yolanda Elva:** menguji endpoint aplikasi yang sudah live melalui browser dan `curl`, memeriksa log server/error, serta mendokumentasikan hasil pengujian.
+* **Adisty Fatika Ardani:** menyusun analisis perbandingan tanggung jawab PaaS vs IaaS (*Shared Responsibility* dan keterbatasan library OS khusus) di `README.md` serta mengintegrasikan `JURNAL.md`.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 18 Desember 2026 | Gemini | Meminta kerangka lapisan *Shared Responsibility Model* untuk membandingkan PaaS dengan IaaS serta contoh skenario ketergantungan library level OS | Memberikan struktur lapisan infrastruktur hingga aplikasi serta contoh kebutuhan akses `root` / binary sistem yang tidak tersedia di PaaS | Ditulis ulang dan dikaitkan langsung dengan pengalaman deploy Flask kelompok di PythonAnywhere (`dippy.pythonanywhere.com`, konfigurasi WSGI) dibandingkan container Ubuntu `cron` + `rsync` pada Tugas 11 |
 

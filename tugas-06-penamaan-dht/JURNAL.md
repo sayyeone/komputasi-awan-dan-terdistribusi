@@ -14,4 +14,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 03/11/2026 | Gemini | Bertanya cara memvisualisasikan penempatan node, key hash, dan arah pencarian *successor* (`wrap-around`) pada struktur ring Chord DHT | AI menjelaskan konsep pengurutan ID searah jarum jam pada ruang hash melingkar serta bagaimana key jatuh ke node pertama dengan ID lebih besar atau kembali ke node terkecil | Menggambar dan menyusun sendiri diagram ring Chord menyesuaikan ID node dan hash kurir dari hasil simulasi kelompok (termasuk perpindahan key saat node 123 join dan node 177 keluar) |

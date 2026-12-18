@@ -23,4 +23,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 25/11/2026 | Gemini | Brainstorming kategori risiko spesifik pada penerapan Private Cloud untuk sistem kependudukan berskala nasional | AI memberikan gambaran umum tiga area risiko utama: keamanan data terpusat, manajemen hak akses lintas instansi, dan batas elastisitas fisik saat lonjakan trafik | Mengembangkan sendiri analisis tiga risiko spesifik konteks NIK/biometrik & UU PDP beserta langkah mitigasinya (HSM, tokenisasi biometrik, RBAC/ABAC per instansi, dan pre-scaling musim pemilu) |

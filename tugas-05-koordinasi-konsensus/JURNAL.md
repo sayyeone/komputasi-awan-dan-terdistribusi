@@ -18,4 +18,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 23/10/2026 | Gemini | Meminta poin-poin perbandingan aspek kelebihan dan kekurangan algoritma pemilihan leader Bully dibandingkan Raft | AI merangkum dimensi perbandingan dari sisi kesederhanaan implementasi, jumlah pertukaran pesan saat failover, asumsi jaringan, serta risiko *split-brain* | Menuliskan analisis perbandingan Bully vs Raft dengan kalimat sendiri di dokumentasi dan mengaitkannya dengan hasil simulasi ketika node 5 dimatikan lalu digantikan node 4 |

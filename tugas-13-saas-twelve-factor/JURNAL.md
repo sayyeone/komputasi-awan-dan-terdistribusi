@@ -14,3 +14,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 17 Desember 2026 | Gemini | Menanyakan praktik terbaik Twelve-Factor App untuk memvalidasi environment variable wajib, mengarahkan log ke stream `stdout`, dan mencegah password DB tampil di log | Menyarankan pola *fail-fast* saat startup jika variabel kosong, penggunaan `logging.StreamHandler(sys.stdout)`, serta pemisahan bagian host/path URL dari kredensial | Mengimplementasikan `muat_konfigurasi()`, `ringkas_target_database()`, dan logging `stdout` pada `app/fixed_app.py`, mengunci `requests==2.32.3` di `app/requirements.txt`, serta mengujinya secara lokal |

@@ -17,4 +17,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 18/10/2026 | Gemini | Menanyakan konsep mengapa operasi increment di Python tetap bisa mengalami race condition antar-thread dan bagaimana cara mengamatinya secara konsisten | AI menjelaskan tahapan baca-ubah-tulis pada variabel bersama, konteks *context switch* antar-thread, serta fungsi `threading.Lock()` pada *critical section* | Mengimplementasikan sendiri worker multithreading di `src/order_simulator.py`, menguji perbandingan hasil dengan dan tanpa lock sebanyak 5 percobaan, serta mencatat angkanya di jurnal |

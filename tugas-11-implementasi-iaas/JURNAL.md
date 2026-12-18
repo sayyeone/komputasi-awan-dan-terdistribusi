@@ -16,5 +16,6 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 2026-12-17 | Gemini | Menanyakan paket dasar yang perlu dipasang pada image Ubuntu penuh untuk mendukung penjadwalan otomasi serta pencegahan kendala *line ending* CRLF dari Windows | Menyarankan penggunaan `DEBIAN_FRONTEND=noninteractive`, pengaturan zona waktu `tzdata`, paket `cron`/`rsync`/`curl`, dan normalisasi CRLF sebelum eksekusi entrypoint | Menyusun `Dockerfile` berbasis `ubuntu:22.04` dan menguji proses `docker build` serta *startup* `provision.sh` secara langsung di Docker Desktop lokal |
 | 2026-12-17 | Gemini | Meminta *outline* poin analisis IaaS vs PaaS/SaaS, perbandingan Docker vs VM, dan estimasi biaya AWS EC2 | Memberikan kerangka pembagian tanggung jawab cloud, perbandingan isolasi kernel vs *hypervisor*, serta saran tipe instance (`t2.micro`/`t3.micro`) | Disusun dan dirangkum dengan kalimat sendiri menyesuaikan skenario backup terjadwal `cron` + `rsync` pada `README.md` |
 

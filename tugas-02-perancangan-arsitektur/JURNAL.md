@@ -139,4 +139,4 @@ Kombinasi SOA dan Publish Subscribe membantu FoodGo mengurangi ketergantungan an
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 21 Oktober 2026 | Gemini | Brainstorming pemisahan langkah mana yang wajib sinkron (SOA) vs asinkron (Pub-Sub) pada alur pemesanan makanan sampai penugasan kurir | AI menjelaskan kriteria komunikasi sinkron untuk proses yang memblokir kelanjutan transaksi (validasi menu & pembayaran) serta asinkron lewat broker untuk penerusan event pascabayar | Menyusun sendiri tabel 10 langkah end-to-end sesuai nomor panah diagram kelompok, menambahkan pemisahan event `OrderPaid` dan `RestaurantAccepted`, serta catatan durabilitas broker |
