@@ -10,13 +10,17 @@
 - **Bukti tersimpan:** `bukti/gitleaks-report.json`, `bukti/gitleaks-scan.png`, dan `bukti/gitleaks-scan2.png`.
 
 ## Kendala setup GitHub Secrets/Actions
-- Saat menambahkan secret DUMMY_API_KEY dan melengkapi workflow di .github/workflows/tugas-14-ci-example.yml, tidak ada kendala teknis yang berarti. Perhatian utamanya hanya memastikan penulisan nama secret di file workflow sama persis dengan di Settings → Secrets and variables → Actions, serta memastikan nilai secret tidak ikut tercetak di log atau ter-commit ke repositori.
+- **(Glory Leontine):** Saat menambahkan secret `DUMMY_API_KEY` dan melengkapi workflow di `.github/workflows/tugas-14-ci-example.yml`, tidak ada kendala teknis yang berarti. Perhatian utamanya hanya memastikan penulisan nama secret di file workflow sama persis dengan di Settings → Secrets and variables → Actions, serta memastikan nilai secret tidak ikut tercetak di log atau ter-commit ke repositori.
+- **(Adisty Fatika Ardani):**
+  - **Lokasi workflow & trigger `paths`:** GitHub Actions hanya mengenali file workflow di `.github/workflows/tugas-14-ci-example.yml` pada root repositori, sedangkan aturan `push.paths` dibatasi hanya untuk perubahan di `tugas-14-keamanan-cloud/**`. Karena itu, pengujian dijalankan manual lewat tombol **Run workflow** (`workflow_dispatch`) di tab Actions.
+  - **Verifikasi tampilan masking `***` di log Actions:** Pada tampilan ringkas log job `demo-secret-usage` (`bukti/workflow log.png`), hanya output `echo` (baris 14–17) yang langsung terlihat sehingga tanda sensor `***` belum tampak. Setelah memperluas baris grup `Run if [ -z "$DUMMY_API_KEY" ]; then` (baris 1–13) pada Run `#10` (`bukti/workflow-masking.png`), bagian `env:` menampilkan `DUMMY_API_KEY: ***` dan panjang nilai terbaca `24 karakter` tanpa menampilkan *plain text* secret.
+  - **Peringatan runner (*Annotations*):** Muncul `1 warning` bawaan runner pada bagian *Annotations* halaman run workflow, namun tidak menghambat proses checkout maupun pembacaan secret sehingga job selesai sukses dalam 4 detik.
 
 ## Kontribusi Anggota
 
 * **Difa Aulia:** memindai repositori dengan Gitleaks dan mendokumentasikan temuannya.
 * **Glory Leontine:** membuat GitHub Secret `DUMMY_API_KEY` dan melengkapi workflow GitHub Actions.
-* **Adisty Fatika Ardani:** menjalankan workflow, mengambil bukti log dan screenshot Secrets, serta mencatat kendala setup.
+* **Adisty Fatika Ardani:** menjalankan workflow, mengambil bukti masking `***` pada log Actions, mendokumentasikan hasil pengujian Secrets di `README.md`, serta mencatat kendala eksekusi di `JURNAL.md`.
 * **Yolanda Elva:** menulis analisis Shared Responsibility Model, fungsi `.gitignore`, least privilege IAM, dan mekanisme auto-masking di `README.md`, serta mengintegrasikan `JURNAL.md`.
 
 ## Log Penggunaan AI (Level 2)
@@ -25,3 +29,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 18 Desember 2026 | Gemini | Menanyakan cara men-trigger workflow lewat `workflow_dispatch` serta bagian log GitHub Actions mana yang menampilkan pembuktian masking `***` pada environment variable | Menjelaskan langkah menjalankan `workflow_dispatch` di tab Actions serta cara membuka blok `env:` pada baris grup `Run` di log job tanpa perlu mencetak nilai secret langsung | Menjalankan sendiri workflow Run `#10` di GitHub Actions, memverifikasi `DUMMY_API_KEY: ***` pada log (`bukti/workflow-masking.png`), serta mendokumentasikan hasil dan kendalanya di `README.md` dan `JURNAL.md` |

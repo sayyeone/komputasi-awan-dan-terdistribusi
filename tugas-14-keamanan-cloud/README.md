@@ -76,6 +76,18 @@ gitleaks detect -s ..\.. -v -r gitleaks-report.json
 **Catatan tambahan mengenai `DATABASE_URL` di `bad_app.py`:**
 Kredensial dummy database (`postgresql://admin:SuperSecret123@db.internal.foodgo.com:5432/orders`) pada baris 14 `bad_app.py` tidak memicu rule bawaan Gitleaks karena pola dan entropinya berbeda dari format token penyedia tertentu seperti Stripe (`sk_live_...`). Hal ini menunjukkan bahwa *secret scanner* otomatis sangat membantu, tetapi **tidak boleh menjadi satu-satunya lapisan pertahanan** — tetap perlu dikombinasikan dengan *code review*, `.gitignore`, dan penyimpanan kredensial di environment variable / GitHub Secrets.
 
+## Hasil Implementasi dan Pengujian GitHub Secrets (Glory Leontine & Adisty Fatika Ardani)
+
+1. **Konfigurasi Repository Secret:**
+   Secret contoh bernama `DUMMY_API_KEY` (berisi nilai dummy sepanjang 24 karakter) ditambahkan melalui menu **Settings → Secrets and variables → Actions** pada repositori GitHub. Nilai secret tidak pernah ditulis di kode sumber maupun di-commit ke repositori (di lokal hanya disediakan template `.env.example` dan aturan `.gitignore`). Bukti halaman konfigurasi tersimpan pada [`bukti/github secrets.png`](bukti/github%20secrets.png).
+2. **Implementasi Workflow GitHub Actions:**
+   Workflow [`.github/workflows/tugas-14-ci-example.yml`](../.github/workflows/tugas-14-ci-example.yml) ditempatkan di root repositori dengan pemicu manual (`workflow_dispatch`) dan otomatis (`push` pada `paths: tugas-14-keamanan-cloud/**`). Secret dipetakan ke environment variable `DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}` pada step `Pakai secret sebagai environment variable`, divalidasi keberadaannya, lalu digunakan dalam simulasi autentikasi tanpa mencetak nilainya secara langsung.
+3. **Eksekusi Workflow & Pembuktian Auto-Masking (`***`):**
+   Workflow dijalankan melalui tab **Actions** (Run `#10`, job `demo-secret-usage`) dan berhasil selesai dalam `4 detik` (`bukti/workflow log.png`). Log eksekusi menampilkan:
+   - `Secret berhasil dimuat.`
+   - `Panjang API key yang dipakai: 24 karakter`
+   - Saat detail header eksekusi step dibuka pada baris 12–13 log ([`bukti/workflow-masking.png`](bukti/workflow-masking.png)), terbukti GitHub Actions secara otomatis menyamarkan nilai environment variable menjadi **`DUMMY_API_KEY: ***`**, sehingga nilai asli secret tidak pernah terekspos dalam bentuk *plain text* di log publik.
+
 ## Analisis Shared Responsibility Model (Yolanda)
 
 Dalam skenario access key yang ter-commit ke repositori publik, pembagian tanggung jawabnya begini:
