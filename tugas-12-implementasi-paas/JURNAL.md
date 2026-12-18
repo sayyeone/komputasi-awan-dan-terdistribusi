@@ -26,6 +26,7 @@
 * Menguji `https://dippy.pythonanywhere.com/` dan `/health` dari browser dan `curl`. Keduanya mengembalikan 200 OK lewat HTTPS.
 * `/` menampilkan info kelompok dan waktu server, sedangkan `/health` mengembalikan JSON `{"status":"ok","timestamp":...}`.
 * Menyimpan bukti (`live-root.png`, `live-health.png`, `live-curl.png`) ke folder `bukti/`.
+* Bukti log ada di `bukti/log-server.png` dan `bukti/log-error.png`. Log error menunjukkan `IndentationError: unexpected indent` pada file WSGI saat deploy awal (17:16–17:20), yang kemudian diperbaiki hingga aplikasi live.
 
 ## Log Penggunaan AI (Level 2)
 
