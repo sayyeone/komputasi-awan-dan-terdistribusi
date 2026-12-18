@@ -14,7 +14,7 @@
 
 ## Kontribusi Anggota
 
-* **Difa Aulia (Dipi):** memindai repositori dengan Gitleaks dan mendokumentasikan temuannya.
+* **Difa Aulia:** memindai repositori dengan Gitleaks dan mendokumentasikan temuannya.
 * **Glory Leontine:** membuat GitHub Secret `DUMMY_API_KEY` dan melengkapi workflow GitHub Actions.
 * **Adisty Fatika Ardani:** menjalankan workflow, mengambil bukti log dan screenshot Secrets, serta mencatat kendala setup.
 * **Yolanda Elva:** menulis analisis Shared Responsibility Model, fungsi `.gitignore`, least privilege IAM, dan mekanisme auto-masking di `README.md`, serta mengintegrasikan `JURNAL.md`.
