@@ -58,6 +58,24 @@ tugas-14-keamanan-cloud/
 # .github/workflows/tugas-14-ci-example.yml   # Lengkapi TODO di sini
 ```
 
+## Hasil Pemindaian Repositori dengan Gitleaks (Difa Auliya)
+
+Pemindaian seluruh riwayat commit repositori dilakukan secara lokal menggunakan **Gitleaks v8.30.1** dari root repositori dengan perintah:
+
+```powershell
+gitleaks detect -s ..\.. -v -r gitleaks-report.json
+```
+
+**Ringkasan eksekusi:** `102 commits scanned`, total `~259,98 KB` dalam `757 ms`, ditemukan **2 temuan (`leaks found: 2`)**. Laporan lengkap tersimpan di [`bukti/gitleaks-report.json`](bukti/gitleaks-report.json) beserta tangkapan layar terminal di [`bukti/gitleaks-scan.png`](bukti/gitleaks-scan.png) dan [`bukti/gitleaks-scan2.png`](bukti/gitleaks-scan2.png).
+
+| No | File & Baris | Commit | RuleID & Entropy | Secret Terdeteksi (Disamarkan) | Analisis & Tindak Lanjut |
+|---|---|---|---|---|---|
+| 1 | `tugas-13-saas-twelve-factor/app/bad_app.py` (baris 16) | `5bdf092f` (16 Jul 2026) | `stripe-access-token` (`4.33`) | `sk_live_4f9a...2b3c` | **Dummy latihan** yang sengaja ditanam sebagai bukti *before* Tugas 13 (tidak diubah; perbaikannya sudah dibuat di `fixed_app.py` menggunakan environment variable). |
+| 2 | `tugas-13-saas-twelve-factor/AUDIT-TEMPLATE.md` (baris 32) | `c84e948b` (18 Des 2026) | `stripe-access-token` (`4.33`) | `sk_live_4f9a...2b3c` | **Kutipan dummy yang sama** dalam laporan audit Tugas 13. Membuktikan bahwa secret yang dikutip utuh di file dokumentasi Markdown tetap terdeteksi oleh pemindai otomatis. Dalam praktik nyata, dokumentasi harus menyamarkan secret (*redacted*), dan jika kredensial asli terlanjur ter-commit wajib segera dilakukan **revoke & rotate** serta pembersihan riwayat Git. |
+
+**Catatan tambahan mengenai `DATABASE_URL` di `bad_app.py`:**
+Kredensial dummy database (`postgresql://admin:SuperSecret123@db.internal.foodgo.com:5432/orders`) pada baris 14 `bad_app.py` tidak memicu rule bawaan Gitleaks karena pola dan entropinya berbeda dari format token penyedia tertentu seperti Stripe (`sk_live_...`). Hal ini menunjukkan bahwa *secret scanner* otomatis sangat membantu, tetapi **tidak boleh menjadi satu-satunya lapisan pertahanan** — tetap perlu dikombinasikan dengan *code review*, `.gitignore`, dan penyimpanan kredensial di environment variable / GitHub Secrets.
+
 ## Rubrik Penilaian (Tugas 14)
 
 | Komponen | Bobot | Kriteria |
