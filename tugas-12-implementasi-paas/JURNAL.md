@@ -22,6 +22,11 @@
 - Halaman utama: `https://dippy.pythonanywhere.com/` (menampilkan `Info Kelompok - Awan Wawan | Waktu sekarang: ...` dalam zona waktu UTC server)
 - Endpoint health check: `https://dippy.pythonanywhere.com/health` (mengembalikan JSON `{"status": "ok", "timestamp": "..."}`)
 
+## Pengujian Aplikasi Live (Yolanda)
+* Menguji `https://dippy.pythonanywhere.com/` dan `/health` dari browser dan `curl`. Keduanya mengembalikan 200 OK lewat HTTPS.
+* `/` menampilkan info kelompok dan waktu server, sedangkan `/health` mengembalikan JSON `{"status":"ok","timestamp":...}`.
+* Menyimpan bukti (`live-root.png`, `live-health.png`, `live-curl.png`) ke folder `bukti/`.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
