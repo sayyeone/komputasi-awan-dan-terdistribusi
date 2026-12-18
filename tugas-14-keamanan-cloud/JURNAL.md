@@ -10,7 +10,7 @@
 - **Bukti tersimpan:** `bukti/gitleaks-report.json`, `bukti/gitleaks-scan.png`, dan `bukti/gitleaks-scan2.png`.
 
 ## Kendala setup GitHub Secrets/Actions
-- ...
+- Saat menambahkan secret DUMMY_API_KEY dan melengkapi workflow di .github/workflows/tugas-14-ci-example.yml, tidak ada kendala teknis yang berarti. Perhatian utamanya hanya memastikan penulisan nama secret di file workflow sama persis dengan di Settings → Secrets and variables → Actions, serta memastikan nilai secret tidak ikut tercetak di log atau ter-commit ke repositori.
 
 ## Kontribusi Anggota
 
