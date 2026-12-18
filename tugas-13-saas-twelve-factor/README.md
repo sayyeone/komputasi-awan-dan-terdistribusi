@@ -47,6 +47,31 @@ tugas-13-saas-twelve-factor/
 | Kejelasan laporan audit | 20% | Pemetaan pelanggaran → perbaikan jelas dan spesifik |
 | Proses & kontribusi kelompok | 15% | `JURNAL.md`, commit history |
 
+## Ringkasan Eksekutif Hasil Audit & Pengujian (Difa Auliya)
+
+Audit terhadap [`app/bad_app.py`](app/bad_app.py) menemukan pelanggaran pada ketiga prinsip fokus Twelve-Factor App: nilai spesifik environment yang tertanam di kode (**Factor I — Codebase**), pemakaian library `requests` tanpa deklarasi dan penguncian versi (**Factor II — Dependencies**), serta kredensial database (`DATABASE_URL`), API key produksi (`PAYMENT_API_KEY`), endpoint payment gateway, dan path log lokal developer (`LOG_PATH = "/Users/developer-a/..."`) yang di-hardcode sekaligus mencetak password database ke terminal (**Factor III — Config**).
+
+Seluruh pelanggaran telah diperbaiki pada [`app/fixed_app.py`](app/fixed_app.py) dan [`app/requirements.txt`](app/requirements.txt) (`requests==2.32.3`) tanpa mengubah `app/bad_app.py`. Laporan pemetaan lengkap beserta analisis risiko config hardcoded tersedia di [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md) (merujuk daftar temuan awal pada [`AUDIT-YOLANDA.md`](AUDIT-YOLANDA.md)).
+
+### Ringkasan Hasil Uji (*Before* vs *After*)
+
+| Skenario Uji | Hasil Pengamatan | File Bukti |
+|---|---|---|
+| Isolasi *virtual environment* (`pip list`) | Hanya terpasang `requests 2.32.3` beserta dependensi bawaannya | `bukti/isolasi venv.png` |
+| Menjalankan `app/bad_app.py` (*before*) | Password DB (`SuperSecret123`) tercetak ke terminal, lalu crash `FileNotFoundError` pada `/Users/developer-a/foodgo/logs/app.log` | `bukti/env var belum di set.png` |
+| Menjalankan `app/fixed_app.py` tanpa env var | Aplikasi gagal aman (*fail-fast*) dengan pesan `[ERROR] Konfigurasi environment variable wajib belum di-set: DATABASE_URL, PAYMENT_API_KEY, PAYMENT_GATEWAY_URL` | `bukti/after tanpa env.png` |
+| Menjalankan `app/fixed_app.py` dengan env var valid | Berjalan normal, log tercatat ke `stdout`, dan kredensial DB disamarkan menjadi `postgresql://localhost:5432/orders` | `bukti/after dengan env.png` |
+| Verifikasi keutuhan `app/bad_app.py` (`git status` & `git diff`) | `working tree clean` dan `git diff app/bad_app.py` kosong | `bukti/git diff bad app.png` |
+
+## Pembagian Tugas Kelompok
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Yolanda Elva Angelica | - | Audit pelanggaran Twelve-Factor App pada `app/bad_app.py` (`AUDIT-YOLANDA.md`) dan pencatatan proses audit di `JURNAL.md` |
+| Adisty Fatika Ardani | - | Refactoring `app/fixed_app.py` (config via env var, validasi, masking log, stdout logging) dan `app/requirements.txt` (`requests==2.32.3`) |
+| Glory Leonthine Angi' | - | Pengujian isolasi *virtual environment*, pengujian *before* vs *after* (dengan & tanpa env var), verifikasi `git diff bad_app.py`, dan bukti di `bukti/` |
+| Difa Auliya | - | Penyusunan laporan audit (`AUDIT-TEMPLATE.md`), analisis mengapa env var lebih baik daripada hardcoded, ringkasan eksekutif `README.md`, dan integrasi `JURNAL.md` |
+
 ## Batasan Penggunaan AI (Level 2)
 
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI daftar 12 faktor secara umum untuk orientasi; **tidak boleh** meminta AI menemukan pelanggaran di `bad_app.py` atau menuliskan isi `fixed_app.py` untuk kalian. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
