@@ -36,6 +36,17 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
+## Link Aplikasi Aktif dan Hasil Pengujian (Yolanda)
+
+URL aplikasi: https://dippy.pythonanywhere.com
+
+| Endpoint | Hasil |
+|---|---|
+| `/` | Menampilkan info kelompok dan waktu server |
+| `/health` | Mengembalikan JSON `{"status":"ok","timestamp":...}` |
+
+Kedua endpoint diuji dari browser dan `curl` lewat HTTPS, dan keduanya mengembalikan status 200 OK. Screenshot ada di folder `bukti/`: `live-root.png`, `live-health.png`, dan `live-curl.png`. Bukti log server dan error ada di `server.log.jpeg` dan `error.log.jpeg`.
+
 ## Struktur Submission
 
 ```
