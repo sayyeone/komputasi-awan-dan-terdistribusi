@@ -122,7 +122,17 @@ flowchart LR
   * **Persistent Message (`delivery_mode=2`):** Menyimpan pesan JSON ke *disk* sehingga tidak hilang apabila broker berhenti sementara.
   * **Manual ACK (`ch.basic_ack`):** Pesan hanya dihapus dari antrean setelah data berhasil diunggah ke bucket `smart-city-data` di MinIO, sehingga tidak terjadi kehilangan data apabila proses terputus sebelum penyimpanan selesai.
 
-* **Bukti pada Skenario Gangguan:**
+* **Bukti pada Skenario Gangguan (Difa Auliya):**
+  Saat `processor/consumer_to_storage.py` dimatikan (`Ctrl + C`) sementara `sensors/sensor_publisher.py` tetap aktif mengirim data, pengiriman dari ketiga sensor tetap berjalan tanpa error. Dashboard RabbitMQ (`http://localhost:15672`) mencatat **31 pesan `Ready`** tertampung aman di durable queue `data_sensor` dengan `incoming: 0.80/s` serta `deliver/get: 0.00/s` dan `ack: 0.00/s` (`bukti/RabbitMQ.png`). Ketika `consumer_to_storage.py` dinyalakan kembali, seluruh pesan yang sempat tertahan langsung diproses habis hingga `Ready` kembali `0` dan tersimpan sebagai object JSON di bucket `smart-city-data` MinIO (**44 Objects**, `4.5 KiB`, `bukti/MinIO-setelahpemulihan.png`), membuktikan *asynchronous decoupling* bekerja tanpa kehilangan data.
+
+### Hasil Pengujian End-to-End, Gangguan, dan Video Demo (Difa Auliya)
+
+| Tahap Pengujian | Hasil Pengamatan | Bukti |
+|---|---|---|
+| **Alur Normal (End-to-End)** | 3 thread sensor (`sensor-lampu-01`, `sensor-udara-01`, `sensor-parkir-01`) mengirim JSON ke queue `data_sensor`, lalu `consumer_to_storage.py` langsung menyimpan file JSON bertimestamp ke bucket `smart-city-data` di MinIO. | [`bukti/LogTerminal.png`](bukti/LogTerminal.png), [`bukti/consumer-berjalan.png`](bukti/consumer-berjalan.png) |
+| **Simulasi Gangguan (Consumer Mati)** | `consumer_to_storage.py` dihentikan (`Ctrl + C`) saat publisher tetap mengirim. Queue `data_sensor` (Durable `D`) menampung **31 pesan `Ready`** (`incoming: 0.80/s`, `deliver/get: 0.00/s`, `ack: 0.00/s`). | [`bukti/RabbitMQ.png`](bukti/RabbitMQ.png) |
+| **Pemulihan (Consumer Nyala Lagi)** | Setelah `consumer_to_storage.py` dijalankan ulang, seluruh antrean terkuras (`Ready` → `0`) dan data tersimpan utuh di MinIO menjadi **44 Objects (`4.5 KiB`)** pada folder ketiga sensor. | [`bukti/MinIO-setelahpemulihan.png`](bukti/MinIO-setelahpemulihan.png) |
+| **Video Demo Utuh (*One-Take*)** | Rekaman satu kali jalan tanpa potongan menampilkan alur normal, gangguan (consumer dimatikan + antrean RabbitMQ naik), hingga pemulihan & verifikasi object di MinIO. | [Video Demo Google Drive](https://drive.google.com/drive/folders/18dEaNp3nKy-O2hkDGii73oe6CTLqSoQd) |
 
 
 ## Batasan Penggunaan AI (Level 2)
