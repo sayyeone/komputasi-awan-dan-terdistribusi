@@ -65,17 +65,6 @@ tugas-10-arsitektur-cloud-skalabel/
 ├── load_test.py
 └── bukti/          # Output load test (horizontal vs vertical), screenshot docker compose ps
 ```
-
-## Rubrik Penilaian (Tugas 10)
-
-| Komponen | Bobot | Kriteria |
-|---|---|---|
-| LB & multi-instance berjalan | 30% | Nginx berhasil mendistribusikan request ke ≥3 instance berbeda |
-| Load test & bukti distribusi | 25% | Angka konkret request per instance, bukan klaim tanpa data |
-| Analisis Horizontal vs Vertical | 25% | Perbandingan berbasis hasil eksperimen sendiri, bukan teori generik |
-| Analisis keterbatasan vs auto-scaling nyata | 10% | Paham perbedaan simulasi manual vs mekanisme otomatis di cloud asli |
-| Proses & kontribusi kelompok | 10% | `JURNAL.md`, commit history |
-
 ## Bukti Distribusi Beban
 
 Hasil `load_test.py` (diuji Dipi), 300 request, concurrency 30:
@@ -118,6 +107,16 @@ Untuk kasus thundering herd seperti TicketGo, kami menilai horizontal lebih tang
 - Beban 300 request jauh lebih kecil dari skenario 1 juta pengguna.
 
 Agar otomatis seperti AWS Auto Scaling Group, diperlukan pengumpul metrik (CPU, jumlah request), auto-scaler dengan aturan naik dan turun, health check untuk mengganti instance mati, dan pendaftaran instance baru ke load balancer secara otomatis.
+
+## Rubrik Penilaian (Tugas 10)
+
+| Komponen | Bobot | Kriteria |
+|---|---|---|
+| LB & multi-instance berjalan | 30% | Nginx berhasil mendistribusikan request ke ≥3 instance berbeda |
+| Load test & bukti distribusi | 25% | Angka konkret request per instance, bukan klaim tanpa data |
+| Analisis Horizontal vs Vertical | 25% | Perbandingan berbasis hasil eksperimen sendiri, bukan teori generik |
+| Analisis keterbatasan vs auto-scaling nyata | 10% | Paham perbedaan simulasi manual vs mekanisme otomatis di cloud asli |
+| Proses & kontribusi kelompok | 10% | `JURNAL.md`, commit history |
 
 ## Batasan Penggunaan AI (Level 2)
 
