@@ -9,6 +9,40 @@
   3. Password dummy `SuperSecret123` pada `DATABASE_URL` di `bad_app.py` tidak tertangkap rule default Gitleaks, membuktikan scanner otomatis tetap perlu didampingi *code review* dan `.gitignore`.
 - **Bukti tersimpan:** `bukti/gitleaks-report.json`, `bukti/gitleaks-scan.png`, dan `bukti/gitleaks-scan2.png`.
 
+## Analisis Shared Responsibility Model (Yolanda)
+
+Dalam skenario access key yang ter-commit ke repositori publik, pembagian tanggung jawabnya begini:
+
+| Pihak | Tanggung jawab |
+|---|---|
+| Penyedia cloud | Keamanan *dari* cloud: pusat data, perangkat keras, hypervisor, dan layanan IAM itu sendiri tetap berfungsi. |
+| Pengguna (developer) | Keamanan *di dalam* cloud: membuat, menyimpan, memakai, dan memutar (rotate) kredensial, serta mengatur izin akses. |
+
+Kunci yang ter-commit adalah kelalaian pengguna, bukan kegagalan infrastruktur penyedia. Penyedia cloud biasanya membantu dengan peringatan atau pembatasan otomatis jika kunci bocor, tetapi itu bantuan tambahan dan bukan jaminan.
+
+## Fungsi `.gitignore` untuk `.env`
+
+File `.env` berisi konfigurasi asli (password database, API key). `.gitignore` memberi tahu Git agar mengabaikan file yang cocok dengan polanya, sehingga `.env` tidak ikut ter-commit saat `git add .`. Yang di-commit adalah `.env.example`, berisi nama variabel dengan nilai contoh, supaya anggota lain tahu variabel apa yang harus diisi.
+
+Keterbatasannya: `.gitignore` hanya berlaku untuk file yang belum dilacak Git. Jika `.env` sudah pernah ter-commit, nilainya tetap ada di riwayat. Dalam kasus itu kunci harus dicabut dan diganti (revoke dan rotate), bukan hanya dihapus dari kode.
+
+## Least Privilege pada IAM
+
+Least privilege berarti sebuah identitas hanya diberi izin minimum yang dibutuhkan, pada sumber daya yang dibutuhkan saja. Contohnya, kunci yang hanya bisa membaca satu bucket, bukan kunci admin untuk semua layanan.
+
+Manfaatnya terlihat saat kunci bocor: kerusakannya terbatas pada izin yang dimiliki kunci itu. Kunci baca-saja tidak bisa menghapus data, sedangkan kunci root bisa mengambil alih seluruh akun. Contoh dari proyek ini: processor di Tugas 15 memakai akun `minioadmin` (akses penuh) hanya untuk menulis ke satu bucket. Di produksi, sebaiknya dibuat pengguna khusus dengan izin tulis ke `smart-city-data` saja.
+
+## Auto-masking GitHub Actions dan keterbatasannya
+
+GitHub mengganti nilai secret yang tercetak di log dengan `***`. Mekanisme ini bergantung pada pencocokan nilai yang persis sama dengan secret terdaftar, sehingga punya batas:
+
+- Nilai yang diubah bentuknya (di-encode, dipotong, dibalik, atau dipecah) bisa lolos dari masking.
+- Nilai yang dihasilkan saat workflow berjalan tidak otomatis dianggap secret, kecuali didaftarkan lebih dulu.
+- Masking hanya berlaku untuk log, tidak untuk file yang ditulis workflow atau data yang dikirim ke luar.
+- Orang yang bisa mengubah workflow dapat membuatnya membocorkan secret, jadi akses tulis ke repositori perlu dibatasi.
+
+Karena itu masking adalah lapisan pengaman terakhir. Pertahanan utamanya tetap tidak menulis secret di kode, memakai GitHub Secrets, dan membatasi izin.
+
 ## Kendala setup GitHub Secrets/Actions
 - ...
 
