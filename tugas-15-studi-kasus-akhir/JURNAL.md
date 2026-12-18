@@ -11,7 +11,7 @@
   1. **Normal:** `consumer_to_storage.py` dan `sensor_publisher.py` dijalankan bersamaan di 2 terminal (`bukti/LogTerminal.png`), data dari ketiga sensor langsung masuk ke bucket `smart-city-data` di MinIO.
   2. **Gangguan:** `consumer_to_storage.py` dimatikan (`Ctrl + C`) sementara `sensor_publisher.py` terus mengirim data. Pada dashboard RabbitMQ (`bukti/RabbitMQ.png`), terlihat durable queue `data_sensor` menampung **31 pesan `Ready`** (`incoming: 0.80/s`, `deliver/get: 0.00/s`, `ack: 0.00/s`) tanpa ada pesan yang hilang atau error di sisi publisher.
   3. **Pemulihan:** Saat `consumer_to_storage.py` dinyalakan lagi, seluruh pesan yang tertahan langsung dikonsumsi hingga `Ready` kembali ke `0`, dan pada dashboard MinIO (`bukti/MinIO-setelahpemulihan.png`) jumlah object bertambah menjadi **44 Objects (`4.5 KiB`)** yang tersebar di folder `sensor-lampu-01`, `sensor-parkir-01`, dan `sensor-udara-01`.
-  4. **Video demo one-take:** seluruh proses dari alur normal, gangguan, sampai pemulihan terekam utuh tanpa potongan di [Google Drive](https://drive.google.com/drive/folders/18dEaNp3nKy-O2hkDGii73oe6CTLqSoQd).
+  4. **Video demo one-take:** [Google Drive](https://drive.google.com/drive/folders/18dEaNp3nKy-O2hkDGii73oe6CTLqSoQd).
 
 ## Refleksi Akhir Semester
 - Bagian tersulit sepanjang semester: Bagian tersulit sepanjang semester ini menurut kami adalah saat harus menggabungkan semua materi yang sebelumnya terpisah menjadi satu sistem utuh di dalam Docker. Selain memastikan sistemnya jalan, kami juga perlu teliti menjaga pengaturan file, keamanan password atau API key, serta pembagian kerja di Git supaya tidak bentrok satu sama lain.
